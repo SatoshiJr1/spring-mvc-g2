@@ -127,6 +127,18 @@ C'est déjà le défaut JPA, il est écrit explicitement pour la lisibilité. Il
 **Pourquoi `LAZY` sur le `@OneToMany` ?**
 Charger tous les produits à chaque lecture d'un type serait coûteux. Ils sont chargés à la demande par `LEFT JOIN FETCH`.
 
+**Un produit peut-il exister sans type ?**
+Oui, c'est un choix assumé. Le `@ManyToOne` n'a pas `optional = false` et le `@JoinColumn` pas `nullable = false`, donc la colonne `type_id` accepte `NULL`.
+
+Justification :
+- côté Many d'un OneToMany, JPA n'impose rien par défaut — rendre l'association obligatoire est une contrainte métier, pas une règle de la relation ;
+- sans ça, on ne peut créer aucun produit tant qu'aucun type n'existe : ça impose un ordre de saisie à l'utilisateur ;
+- un produit dont la catégorie n'est pas encore tranchée reste saisissable, il apparaît comme « Non classé ».
+
+Conséquences visibles : le formulaire propose `-- Aucun type --`, l'API accepte `"type": null`, la liste affiche un badge « Non classé », et le filtre `?typeId=` ne remonte évidemment pas ces produits. La suppression en cascade d'un type ne les touche jamais, puisqu'ils ne sont rattachés à aucun type.
+
+Pour rendre le type obligatoire : `@ManyToOne(optional = false)` + `@JoinColumn(nullable = false)`, validation `400` côté REST et `required` sur le `<select>`. Attention, `hbm2ddl.auto=update` échouerait à poser la contrainte `NOT NULL` si des lignes ont déjà `type_id NULL` — il faudrait les corriger d'abord.
+
 **Que se passe-t-il si on supprime un type qui a des produits ?**
 `cascade = ALL` + `orphanRemoval = true` : les produits sont supprimés avec le type. L'interface demande confirmation et l'API renvoie le nombre de produits supprimés.
 *Alternative si le comportement souhaité est de détacher les produits* : retirer `cascade`/`orphanRemoval` et mettre `type = null` sur chaque produit avant la suppression.

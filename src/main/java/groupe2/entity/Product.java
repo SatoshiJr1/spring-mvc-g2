@@ -21,6 +21,11 @@ public class Product {
     /**
      * Cote "Many" de la relation OneToMany : plusieurs Products pour un seul Type.
      * La cle etrangere type_id est stockee dans la table products.
+     *
+     * L'association est volontairement facultative (type_id nullable) : un produit
+     * peut etre saisi avant que sa categorie n'existe, il apparait alors comme
+     * "Non classe". Pour la rendre obligatoire il faudrait
+     * @ManyToOne(optional = false) et @JoinColumn(nullable = false).
      */
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "type_id")
