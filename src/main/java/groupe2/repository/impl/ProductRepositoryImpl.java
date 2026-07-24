@@ -17,20 +17,32 @@ public class ProductRepositoryImpl implements ProductRepository {
 
     @Override
     @Transactional
-    public void save(Product product) {
-        entityManager.merge(product);
+    public Product save(Product product) {
+        if (product.getId() == null) {
+            entityManager.persist(product);
+            return product;
+        }
+        return entityManager.merge(product);
     }
 
     @Override
     public List<Product> findAll() {
         return entityManager
-                .createQuery("FROM Product", Product.class)
+                .createQuery("SELECT p FROM Product p LEFT JOIN FETCH p.type ORDER BY p.id", Product.class)
                 .getResultList();
     }
 
     @Override
     public Product findById(Long id) {
         return entityManager.find(Product.class, id);
+    }
+
+    @Override
+    public List<Product> findByTypeId(Long typeId) {
+        return entityManager
+                .createQuery("SELECT p FROM Product p WHERE p.type.id = :typeId ORDER BY p.id", Product.class)
+                .setParameter("typeId", typeId)
+                .getResultList();
     }
 
     @Override

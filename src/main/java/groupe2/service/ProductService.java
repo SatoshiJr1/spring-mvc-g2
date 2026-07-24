@@ -7,11 +7,15 @@ import java.util.List;
 
 public interface ProductService {
 
-    void save(Product product);
+    Product save(Product product);
+
+    Product save(Product product, Long typeId);
 
     List<Product> findAll();
 
     Product findById(Long id);
+
+    List<Product> findByTypeId(Long typeId);
 
     void delete(Long id);
 }

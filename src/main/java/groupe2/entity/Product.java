@@ -1,6 +1,8 @@
 package groupe2.entity;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import javax.persistence.*;
 
 @Entity
@@ -11,9 +13,19 @@ public class Product {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private String libelle;
 
     private double prix;
+
+    /**
+     * Cote "Many" de la relation OneToMany : plusieurs Products pour un seul Type.
+     * La cle etrangere type_id est stockee dans la table products.
+     */
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "type_id")
+    @JsonIgnoreProperties({"products", "hibernateLazyInitializer", "handler"})
+    private Type type;
 
     public Product() {
     }
@@ -22,6 +34,13 @@ public class Product {
         this.id = id;
         this.libelle = libelle;
         this.prix = prix;
+    }
+
+    public Product(Long id, String libelle, double prix, Type type) {
+        this.id = id;
+        this.libelle = libelle;
+        this.prix = prix;
+        this.type = type;
     }
 
     public Long getId() {
@@ -48,12 +67,21 @@ public class Product {
         this.prix = prix;
     }
 
+    public Type getType() {
+        return type;
+    }
+
+    public void setType(Type type) {
+        this.type = type;
+    }
+
     @Override
     public String toString() {
         return "Product{" +
                 "id=" + id +
                 ", libelle='" + libelle + '\'' +
                 ", prix=" + prix +
+                ", type=" + (type != null ? type.getLibelle() : "null") +
                 '}';
     }
 }
