@@ -9,6 +9,8 @@ Projet du cours Spring MVC — ISI L3GL, Groupe 2 — complété avec :
 
 [![CI - Build & Push Docker Image](https://github.com/SatoshiJr1/spring-mvc-g2/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/SatoshiJr1/spring-mvc-g2/actions/workflows/docker-publish.yml)
 
+> Le détail des choix techniques et les réponses aux questions probables : [DEMARCHE.md](DEMARCHE.md)
+
 ---
 
 ## Architecture
