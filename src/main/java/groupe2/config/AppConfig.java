@@ -16,14 +16,34 @@ import javax.sql.DataSource;
 @EnableTransactionManagement
 public class AppConfig {
 
-    @Bean
+    /**
+     * Lit une variable d'environnement avec une valeur par defaut.
+     * Permet de garder la config locale (IntelliJ + Postgres local) tout en
+     * fonctionnant dans Docker / docker-compose ou en CI sans modifier le code.
+     */
+    private static String env(String key, String defaultValue) {
+        String value = System.getenv(key);
+
+        if (value == null || value.trim().isEmpty()) {
+            value = System.getProperty(key);
+        }
+        return (value == null || value.trim().isEmpty()) ? defaultValue : value.trim();
+    }
+
+    @Bean(destroyMethod = "close")
     public DataSource dataSource() {
 
         BasicDataSource ds = new BasicDataSource();
-        ds.setDriverClassName("org.postgresql.Driver");
-        ds.setUrl("jdbc:postgresql://localhost:5432/groupe2_mvc");
-        ds.setUsername("postgres");
-        ds.setPassword("passer"); // adapte selon ton installation
+        ds.setDriverClassName(env("DB_DRIVER", "org.postgresql.Driver"));
+        ds.setUrl(env("DB_URL", "jdbc:postgresql://localhost:5432/groupe2_mvc"));
+        ds.setUsername(env("DB_USERNAME", "postgres"));
+        ds.setPassword(env("DB_PASSWORD", "passer"));
+
+        // pool de connexions : evite l'echec au demarrage si Postgres n'est pas encore pret (docker-compose)
+        ds.setInitialSize(2);
+        ds.setMaxTotal(10);
+        ds.setTestOnBorrow(true);
+        ds.setValidationQuery("SELECT 1");
 
         return ds;
     }
@@ -43,9 +63,10 @@ public class AppConfig {
 
         // options Hibernate (important pour PostgreSQL)
         java.util.Properties props = new java.util.Properties();
-        props.put("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
-        props.put("hibernate.hbm2ddl.auto", "update");
-        props.put("hibernate.show_sql", "true");
+        props.put("hibernate.dialect", env("HIBERNATE_DIALECT", "org.hibernate.dialect.PostgreSQLDialect"));
+        props.put("hibernate.hbm2ddl.auto", env("HIBERNATE_DDL_AUTO", "update"));
+        props.put("hibernate.show_sql", env("HIBERNATE_SHOW_SQL", "true"));
+        props.put("hibernate.format_sql", "true");
         em.setJpaProperties(props);
 
         return em;
